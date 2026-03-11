@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Building Guide Map</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="mapScreen.css" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body class="main-body map-page">
+  <video autoplay muted loop playsinline class="main-video" aria-hidden="true">
+    <source src="manelavid.mp4" type="video/mp4">
+  </video>
+  <div class="main-overlay"></div>
+
+  <header class="main-header">
+    <div class="header-left">
+      <img src="pics/LOGO.png" class="municipal-logo" alt="Municipal logo">
+      <div class="header-titles">
+        <h1 class="header-title header-title--wrap">Municipal Government of Balayan</h1>
+        <p class="map-header-subtitle" id="mapHeaderSubtitle">Building Guide Map</p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div id="dateTime" class="dateTime" aria-live="polite">
+        <span class="dateTime-time">00:00:00 PM</span>
+        <span class="dateTime-date">Mon, March 09, 2026</span>
+      </div>
+
+      <div class="header-controls">
+        <div class="lang-switch" id="languageSwitch" role="group" aria-label="Select language">
+          <div class="lang-switch-label" aria-hidden="true">
+            <i class="fas fa-language"></i>
+          </div>
+          <button class="lang-chip active" type="button" data-lang="en" aria-pressed="true">English</button>
+          <button class="lang-chip" type="button" data-lang="tl" aria-pressed="false">Tagalog</button>
+        </div>
+
+        <button class="icon-btn" id="backBtn" type="button" aria-label="Go Back">
+          <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        </button>
+
+        <button class="icon-btn" id="homeBtn" type="button" aria-label="Go Home">
+          <i class="fas fa-home" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="map-kiosk" role="main">
+    <section class="map-canvas-shell">
+      <div class="map-canvas" id="mapStage">
+        <div class="map-top-overlay">
+          <div class="map-search-bar">
+            <i class="fas fa-magnifying-glass map-search-icon" aria-hidden="true"></i>
+            <input
+              type="text"
+              id="officeSearch"
+              class="map-search-input"
+              placeholder="Search office or department"
+              aria-label="Search office or department"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="map-top-row">
+            <div class="floor-segment" aria-label="Select floor">
+              <button class="floor-pill active" data-floor="ground" type="button">Ground Floor</button>
+              <button class="floor-pill" data-floor="second" type="button">2nd Floor</button>
+              <button class="floor-pill" data-floor="third" type="button">3rd Floor</button>
+            </div>
+
+            <div class="map-quick-access">
+              <span class="map-quick-label" id="quickLabel">Quick Access</span>
+              <div class="map-quick-chips" id="quickChips"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-side-actions">
+          <button class="side-action side-action--primary" id="mapDirectoryToggle" type="button" aria-expanded="false">
+            <i class="fas fa-list-ul" aria-hidden="true"></i>
+            <span id="directoryBtnText">View Offices</span>
+          </button>
+
+          <button class="side-action" id="mapResetBtn" type="button">
+            <i class="fas fa-rotate-left" aria-hidden="true"></i>
+            <span id="resetBtnText">Reset</span>
+          </button>
+        </div>
+
+        <div class="map-status-chip" id="mapStatus">
+          <i class="fas fa-location-dot" aria-hidden="true"></i>
+          <span id="mapStatusText">Ground Floor • Select an office</span>
+        </div>
+
+        <div class="map-legend-mini" id="mapLegendCard">
+          <div class="map-legend-title" id="legendTitle">Legend</div>
+
+          <div class="legend-mini-row">
+            <span class="legend-dot legend-dot--green"></span>
+            <span id="legendYouText">You are here</span>
+          </div>
+
+          <div class="legend-mini-row">
+            <span class="legend-dot legend-dot--blue"></span>
+            <span id="legendOfficeText">Office</span>
+          </div>
+
+          <div class="legend-mini-row">
+            <span class="legend-dot legend-dot--orange"></span>
+            <span id="legendSelectedText">Destination</span>
+          </div>
+        </div>
+
+        <div class="floor-map active" id="floor-ground">
+          <img src="pics/ground_floor.png" alt="Ground Floor Map" class="floor-image">
+        </div>
+
+        <div class="floor-map" id="floor-second">
+          <img src="pics/second_floor.png" alt="Second Floor Map" class="floor-image">
+        </div>
+
+        <div class="floor-map" id="floor-third">
+          <img src="pics/third_floor.png" alt="Third Floor Map" class="floor-image">
+        </div>
+
+        <div class="map-pins-layer" id="mapPinsLayer"></div>
+
+        <div class="map-you-marker" id="mapYouMarker">
+          <div class="pin-core pin-core--you"></div>
+          <div class="pin-text pin-text--you">YOU ARE HERE</div>
+        </div>
+
+        <div class="map-preview-card" id="mapPreviewCard" hidden>
+          <div class="map-preview-media">
+            <img id="mapPreviewImage" src="" alt="Department preview">
+          </div>
+          <div class="map-preview-content">
+            <div class="map-preview-kicker" id="mapPreviewKicker">Department</div>
+            <h3 id="mapPreviewTitle">Office Name</h3>
+            <p id="mapPreviewFloor">Ground Floor</p>
+          </div>
+        </div>
+
+        <div class="map-bottom-sheet" id="mapBottomSheet">
+          <div class="map-bottom-sheet__left">
+            <div class="sheet-kicker" id="mapHeroBadgeText">Interactive Wayfinding</div>
+            <h3 id="sheetTitle">Select a destination</h3>
+            <p id="sheetText">Search or tap an office pin to display the route.</p>
+          </div>
+
+          <div class="map-bottom-sheet__right">
+            <div class="sheet-floor" id="sheetFloor">Ground Floor</div>
+          </div>
+        </div>
+
+        <aside class="map-directory-drawer" id="mapDirectoryPanel" aria-label="Floor offices list">
+          <div class="map-directory-header">
+            <div>
+              <h3 id="directoryTitle">Offices on this floor</h3>
+              <p id="directorySubText">Tap an office to highlight it and show the route.</p>
+            </div>
+
+            <button class="map-directory-close" id="mapDirectoryClose" type="button" aria-label="Close offices panel">
+              <i class="fas fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="map-directory-list" id="mapDirectoryList"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script src="mapScreen.js"></script>
+</body>
+</html>

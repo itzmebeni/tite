@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Main Screen</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body class="main-body">
+  <video autoplay muted loop playsinline class="main-video" aria-hidden="true">
+    <source src="manelavid.mp4" type="video/mp4">
+  </video>
+  <div class="main-overlay"></div>
+
+  <header class="main-header">
+    <div class="header-left">
+      <img src="pics/LOGO.png" class="municipal-logo" alt="Municipal logo">
+      <div class="header-titles">
+        <h1 class="header-title header-title--wrap">Municipal Government of Balayan</h1>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div id="dateTime" class="dateTime" aria-live="polite">
+        <span class="dateTime-time">00:00:00 PM</span>
+        <span class="dateTime-date">Mon, March 09, 2026</span>
+      </div>
+
+      <div class="header-controls">
+        <div class="lang-switch" id="languageSwitch" role="group" aria-label="Select language">
+          <div class="lang-switch-label" aria-hidden="true">
+            <i class="fas fa-language"></i>
+          </div>
+          <button class="lang-chip active" type="button" data-lang="en" aria-pressed="true">English</button>
+          <button class="lang-chip" type="button" data-lang="tl" aria-pressed="false">Tagalog</button>
+        </div>
+
+        <button class="icon-btn" onclick="goHome()" type="button" aria-label="Go Home">
+          <i class="fas fa-home" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="welcome-section" role="main">
+    <h2 class="big-welcome" id="welcomeText">WELCOME</h2>
+    <p class="welcome-sub" id="subText">Please select a service to continue</p>
+
+    <div class="main-options">
+      <button class="option-btn" onclick="goToCharter()" id="charterBtn" type="button">
+        <i class="fas fa-file-alt" aria-hidden="true"></i>
+        <span>CITIZENSHIP CHARTER</span>
+      </button>
+
+      <button class="option-btn map-option-btn" onclick="goToMap()" id="mapBtn" type="button">
+        <i class="fas fa-map-location-dot" aria-hidden="true"></i>
+        <span>BGC MAP</span>
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const dtEl = document.getElementById("dateTime");
+
+    function updateDateTime() {
+      const now = new Date();
+
+      const timeEl = dtEl?.querySelector(".dateTime-time");
+      const dateEl = dtEl?.querySelector(".dateTime-date");
+
+      const timeText = now.toLocaleTimeString("en-PH", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+
+      const dateText = now.toLocaleDateString("en-PH", {
+        weekday: "short",
+        month: "long",
+        day: "2-digit",
+        year: "numeric"
+      });
+
+      if (timeEl && dateEl) {
+        timeEl.textContent = timeText;
+        dateEl.textContent = dateText;
+      } else if (dtEl) {
+        dtEl.textContent = `${timeText} • ${dateText}`;
+      }
+    }
+
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    const LANG_KEY = "kiosk_lang";
+
+    function getSavedLang() {
+      return localStorage.getItem(LANG_KEY) || "en";
+    }
+
+    function saveLang(lang) {
+      localStorage.setItem(LANG_KEY, lang);
+    }
+
+    function setActiveLanguageChip(lang) {
+      document.querySelectorAll("#languageSwitch .lang-chip").forEach(btn => {
+        const active = btn.dataset.lang === lang;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    function applyMainLanguage(lang) {
+      const welcomeText = document.getElementById("welcomeText");
+      const subText = document.getElementById("subText");
+      const charterBtn = document.getElementById("charterBtn");
+      const mapBtn = document.getElementById("mapBtn");
+
+      if (lang === "tl") {
+        welcomeText.innerText = "MABUHAY!";
+        subText.innerText = "Mangyaring pumili ng serbisyo upang magpatuloy";
+        charterBtn.innerHTML =
+          '<i class="fas fa-file-alt" aria-hidden="true"></i><span>TSARTER NG MAMAMAYAN</span>';
+        mapBtn.innerHTML =
+          '<i class="fas fa-map-location-dot" aria-hidden="true"></i><span>BGC MAP</span>';
+      } else {
+        welcomeText.innerText = "WELCOME";
+        subText.innerText = "Please select a service to continue";
+        charterBtn.innerHTML =
+          '<i class="fas fa-file-alt" aria-hidden="true"></i><span>CITIZENSHIP CHARTER</span>';
+        mapBtn.innerHTML =
+          '<i class="fas fa-map-location-dot" aria-hidden="true"></i><span>BGC MAP</span>';
+      }
+
+      setActiveLanguageChip(lang);
+    }
+
+    function initMainLanguageSwitch() {
+      const savedLang = getSavedLang();
+      applyMainLanguage(savedLang);
+
+      document.querySelectorAll("#languageSwitch .lang-chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const lang = btn.dataset.lang;
+          saveLang(lang);
+          applyMainLanguage(lang);
+        });
+      });
+    }
+
+    initMainLanguageSwitch();
+
+    function goToCharter() { go("departmentScreen.html"); }
+    function goToMap() { go("mapScreen.html"); }
+    function goHome() { go("enterScreen.html"); }
+  </script>
+
+  <script>
+    (function () {
+      const FADE_MS = 150;
+
+      const fade = document.createElement("div");
+      fade.className = "page-fade on";
+      document.body.appendChild(fade);
+
+      document.body.classList.add("page-scale");
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          fade.classList.remove("on");
+          document.body.classList.remove("page-scale");
+        });
+      });
+
+      let navigating = false;
+
+      window.go = function (url) {
+        if (!url || navigating) return;
+        navigating = true;
+
+        fade.classList.add("on");
+        document.body.classList.add("page-scale");
+
+        setTimeout(() => {
+          window.location.href = url;
+        }, Math.max(90, FADE_MS - 40));
+      };
+    })();
+  </script>
+</body>
+</html>
